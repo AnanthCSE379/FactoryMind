@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FactoryMind — AI Scheduling Dashboard</title>
+    <meta name="description" content="An explainable AI dashboard for factory scheduling with Human-in-the-Loop control.">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="app">
+
+        <!-- ============ TOP CONTROL BAR ============ -->
+        <!-- This is the command center — step through the simulation, 
+             compute AI decisions, and trigger LLM explanations from here -->
+        <div class="control-bar">
+            <div class="control-bar__title">
+                🏭 <span>FactoryMind</span> Dashboard
+            </div>
+            <div class="control-bar__actions">
+                <span class="control-bar__step-info" id="step-info">Step: — / 4000</span>
+                <button class="btn btn--primary" id="btn-compute" title="Ask all 3 strategies what they'd do">
+                    🧠 Compute Decisions
+                </button>
+                <button class="btn btn--success" id="btn-apply" disabled title="Apply the selected action to advance the simulation">
+                    ⏭ Apply & Step
+                </button>
+                <button class="btn btn--llm" id="btn-explain" disabled title="Ask the LLM to explain the strategies' choices">
+                    💬 LLM Explain
+                </button>
+                <button class="btn" id="btn-reset" title="Reset the factory floor with new random values">
+                    🔄 Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- ============ MAIN DASHBOARD (LEFT SIDE) ============ -->
+        <!-- This is the factory floor view — workers on top, tasks below -->
+        <div class="dashboard" id="dashboard">
+            
+            <!-- Workers Section -->
+            <div>
+                <div class="section-header">
+                    <span class="section-header__icon">👷</span> Workers (10)
+                </div>
+                <div class="workers-grid" id="workers-grid">
+                    <!-- Worker cards will be injected here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div>
+                <div class="section-header">
+                    <span class="section-header__icon">📋</span> Tasks (20)
+                </div>
+                <div class="tasks-grid" id="tasks-grid">
+                    <!-- Task cards will be injected here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Reward info (shown after an action is applied) -->
+            <div id="reward-section" style="display:none;">
+                <div class="section-header">
+                    <span class="section-header__icon">🎯</span> Last Action Result
+                </div>
+                <div class="reward-info" id="reward-info"></div>
+            </div>
+        </div>
+
+        <!-- ============ XAI SIDEBAR (RIGHT SIDE) ============ -->
+        <!-- THE STAR OF THE SHOW — this is where all the explainability lives.
+             Shows what each strategy would do, lets you pick one, or enter your own -->
+        <div class="xai-sidebar" id="xai-sidebar">
+            <div class="xai-sidebar__title">
+                🧠 AI Decision Explainer
+            </div>
+
+            <!-- Before any computation, show a helpful placeholder -->
+            <div class="placeholder" id="xai-placeholder">
+                <div class="placeholder__icon">🔍</div>
+                <div class="placeholder__text">
+                    Click <strong>"Compute Decisions"</strong> to see what the Model, Greedy, and Heuristic strategies would each recommend for this step.
+                </div>
+            </div>
+
+            <!-- This container gets filled with decision cards after computing -->
+            <div id="xai-content" style="display:none;">
+                <!-- Strategy Comparison Cards -->
+                <div class="section-header" style="margin-bottom:8px;">
+                    <span class="section-header__icon">⚔️</span> Strategy Recommendations
+                </div>
+                <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+                    Click "Select" on the action you want to apply, or enter a custom one below.
+                </p>
+
+                <!-- Model's recommendation -->
+                <div class="decision-card" id="card-model" data-source="model">
+                    <div class="decision-card__strategy decision-card__strategy--model">🤖 Model (AI)</div>
+                    <div class="decision-card__action" id="model-action">—</div>
+                    <div class="decision-card__confidence" id="model-confidence">Confidence: —</div>
+                    <button class="decision-card__select-btn" onclick="selectDecision('model')">Select</button>
+                </div>
+
+                <!-- Greedy's recommendation -->
+                <div class="decision-card" id="card-greedy" data-source="greedy" style="margin-top:8px;">
+                    <div class="decision-card__strategy decision-card__strategy--greedy">🟣 Greedy</div>
+                    <div class="decision-card__action" id="greedy-action">—</div>
+                    <div class="decision-card__confidence" id="greedy-confidence" style="font-size:11px;color:var(--text-muted);">Best immediate reward seeker</div>
+                    <button class="decision-card__select-btn" onclick="selectDecision('greedy')">Select</button>
+                </div>
+
+                <!-- Heuristic's recommendation -->
+                <div class="decision-card" id="card-heuristic" data-source="heuristic" style="margin-top:8px;">
+                    <div class="decision-card__strategy decision-card__strategy--heuristic">🟠 Heuristic</div>
+                    <div class="decision-card__action" id="heuristic-action">—</div>
+                    <div class="decision-card__confidence" id="heuristic-confidence" style="font-size:11px;color:var(--text-muted);">Hand-crafted priority rules</div>
+                    <button class="decision-card__select-btn" onclick="selectDecision('heuristic')">Select</button>
+                </div>
+
+                <!-- Agreement / Divergence Alert -->
+                <div id="divergence-section" style="margin-top:12px;"></div>
+
+                <!-- Model's Top 3 Alternatives -->
+                <div style="margin-top:16px;">
+                    <div class="section-header" style="margin-bottom:8px;">
+                        <span class="section-header__icon">📊</span> Model's Top Alternatives
+                    </div>
+                    <ul class="top-k-list" id="top-k-list">
+                        <!-- filled by JS -->
+                    </ul>
+                </div>
+
+                <!-- ============ CUSTOM ACTION (HITL) ============ -->
+                <!-- This is the Human-in-the-Loop section. Instead of trusting any
+                     algorithm, the user can manually pick a worker and an action. 
+                     THIS is what makes it HITL — human override! -->
+                <div class="custom-action" style="margin-top:16px;">
+                    <div class="custom-action__title">🧑‍💼 Custom Action (Human-in-the-Loop)</div>
+                    <div class="custom-action__row">
+                        <select class="custom-action__select" id="custom-worker" title="Pick a worker">
+                            <option value="">Worker...</option>
+                        </select>
+                        <select class="custom-action__select" id="custom-task" title="Pick a task (or Rest/Nope)">
+                            <option value="">Action...</option>
+                        </select>
+                        <button class="btn btn--warning" onclick="selectCustomAction()" title="Use this custom action">
+                            Use
+                        </button>
+                    </div>
+                    <p style="font-size:10px; color:var(--text-muted); margin-top:6px;">
+                        Pick a worker and task to override the AI. This is your HITL moment!
+                    </p>
+                </div>
+
+                <!-- ============ LLM EXPLANATION BOX ============ -->
+                <!-- Only shows content when the user clicks the "LLM Explain" button -->
+                <div class="llm-box" id="llm-box" style="margin-top:16px; display:none;">
+                    <div class="llm-box__title">💬 LLM Explanation</div>
+                    <div class="llm-box__text" id="llm-text"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

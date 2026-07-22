@@ -1,0 +1,787 @@
+/* ============================================================
+   FactoryMind — Global Design System
+   ============================================================
+   
+   Hey there! This is the CSS brain of the entire dashboard.
+   Everything lives here: colors, fonts, layout, animations.
+   
+   We're going for a dark, industrial "control room" vibe — 
+   the kind of UI you'd see in a real factory monitoring system,
+   but with a modern glassmorphism twist to make it feel premium.
+   
+   Each strategy gets its own signature color so you can instantly
+   spot who recommended what:
+     - Blue  = Model (the trained AI)
+     - Purple = Greedy (grab the best immediate reward)
+     - Orange = Heuristic (hand-crafted rules)
+     - Green  = Healthy / Completed
+     - Red    = Danger / Fatigued
+   ============================================================ */
+
+/* --- Bringing in Inter from Google Fonts for that clean, modern feel --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* --- CSS Custom Properties (our design tokens) --- */
+:root {
+    /* Background shades — from darkest to lightest */
+    --bg-base: #0a0c12;
+    --bg-panel: #12151e;
+    --bg-card: #191d2a;
+    --bg-card-hover: #1f2436;
+    --bg-glass: rgba(255, 255, 255, 0.03);
+    --bg-glass-hover: rgba(255, 255, 255, 0.06);
+
+    /* The border that makes glassmorphism work */
+    --border-glass: rgba(255, 255, 255, 0.06);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+
+    /* Strategy colors — each algo gets a vibe */
+    --color-model: #3d8ef8;       /* Blue — the AI */
+    --color-greedy: #a855f7;      /* Purple — the opportunist */
+    --color-heuristic: #f59e0b;   /* Orange — the rule-follower */
+
+    /* Status colors — instant visual feedback */
+    --color-healthy: #22c55e;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
+    --color-resting: #06b6d4;
+    --color-available: #64748b;
+    --color-complete: #10b981;
+
+    /* Text hierarchy — most important to least */
+    --text-primary: #e8eaf6;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --text-accent: #3d8ef8;
+
+    /* Shadows for depth */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+    --shadow-glow-blue: 0 0 20px rgba(61, 142, 248, 0.15);
+    --shadow-glow-green: 0 0 20px rgba(34, 197, 94, 0.15);
+    --shadow-glow-red: 0 0 20px rgba(239, 68, 68, 0.15);
+
+    /* Smooth transitions everywhere */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 400ms ease;
+
+    /* Border radius — rounded but not bubbly */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+}
+
+/* --- Reset & Base Styles --- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* --- The main app layout: sidebar on right, dashboard on left --- */
+#app {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    gap: 0;
+}
+
+/* --- Top Control Bar stretches full width --- */
+.control-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-glass);
+    z-index: 10;
+}
+
+.control-bar__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.control-bar__title span {
+    color: var(--color-model);
+}
+
+.control-bar__actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.control-bar__step-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-right: 16px;
+    font-weight: 500;
+}
+
+/* --- Buttons — the main interactive elements --- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+}
+
+.btn:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn--primary {
+    background: var(--color-model);
+    border-color: var(--color-model);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn--primary:hover {
+    background: #5ba0fa;
+    box-shadow: var(--shadow-glow-blue);
+}
+
+.btn--success {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--color-healthy);
+    color: var(--color-healthy);
+}
+
+.btn--success:hover {
+    background: rgba(34, 197, 94, 0.25);
+    box-shadow: var(--shadow-glow-green);
+}
+
+.btn--warning {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+
+.btn--warning:hover {
+    background: rgba(245, 158, 11, 0.25);
+}
+
+.btn--danger {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.btn--llm {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(61, 142, 248, 0.15));
+    border-color: rgba(168, 85, 247, 0.4);
+    color: #c084fc;
+}
+
+.btn--llm:hover {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(61, 142, 248, 0.25));
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* --- Main Dashboard Area (left side) --- */
+.dashboard {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* --- Section Headers --- */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.section-header__icon {
+    font-size: 14px;
+}
+
+/* --- Worker & Task Grid Layouts --- */
+.workers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+}
+
+/* --- Worker Card --- */
+.worker-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+
+.worker-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-subtle);
+}
+
+/* Glowing left accent bar based on worker state */
+.worker-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--color-available);
+    transition: background var(--transition-normal);
+}
+
+.worker-card[data-state="Working"]::before { background: var(--color-model); }
+.worker-card[data-state="Resting"]::before { background: var(--color-resting); }
+.worker-card[data-state="Fatigued"]::before { background: var(--color-danger); }
+.worker-card[data-state="Available"]::before { background: var(--color-available); }
+
+.worker-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.worker-card__name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.worker-card__state {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(100, 116, 139, 0.2);
+    color: var(--text-secondary);
+}
+
+.worker-card__state[data-state="Working"] {
+    background: rgba(61, 142, 248, 0.15);
+    color: var(--color-model);
+}
+.worker-card__state[data-state="Resting"] {
+    background: rgba(6, 182, 212, 0.15);
+    color: var(--color-resting);
+}
+.worker-card__state[data-state="Fatigued"] {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--color-danger);
+}
+
+.worker-card__task {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+/* Health Bar — the animated color-changing progress bar */
+.health-bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+}
+
+.health-bar__fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width var(--transition-slow), background var(--transition-slow);
+    /* The color is set dynamically via JS based on health % */
+}
+
+.health-bar__label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-align: right;
+}
+
+/* --- Task Card --- */
+.task-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    transition: all var(--transition-fast);
+    font-size: 12px;
+}
+
+.task-card:hover {
+    border-color: var(--border-subtle);
+}
+
+.task-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.task-card__name {
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.task-card__state {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 100px;
+}
+
+.task-card__state[data-state="Available"] {
+    background: rgba(100, 116, 139, 0.2);
+    color: var(--text-muted);
+}
+.task-card__state[data-state="InProgress"] {
+    background: rgba(61, 142, 248, 0.15);
+    color: var(--color-model);
+}
+.task-card__state[data-state="Completed"] {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--color-complete);
+}
+.task-card__state[data-state="Paused"] {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-warning);
+}
+
+.task-card__worker {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+/* Task progress bar */
+.progress-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 100px;
+    overflow: hidden;
+}
+
+.progress-bar__fill {
+    height: 100%;
+    background: var(--color-model);
+    border-radius: 100px;
+    transition: width var(--transition-slow);
+}
+
+/* --- XAI Sidebar (right panel) — THE STAR OF THE SHOW --- */
+.xai-sidebar {
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-glass);
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.xai-sidebar__title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+/* --- Decision Cards inside XAI sidebar --- */
+.decision-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    position: relative;
+}
+
+.decision-card:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--bg-card-hover);
+}
+
+/* When a decision card is selected (user chose this action) */
+.decision-card--selected {
+    border-color: var(--color-model) !important;
+    box-shadow: var(--shadow-glow-blue);
+}
+
+.decision-card__strategy {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+
+.decision-card__strategy--model { color: var(--color-model); }
+.decision-card__strategy--greedy { color: var(--color-greedy); }
+.decision-card__strategy--heuristic { color: var(--color-heuristic); }
+
+.decision-card__action {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.decision-card__confidence {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.decision-card__select-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 4px 10px;
+    font-size: 11px;
+    border-radius: var(--radius-sm);
+    background: rgba(61, 142, 248, 0.1);
+    border: 1px solid rgba(61, 142, 248, 0.3);
+    color: var(--color-model);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: inherit;
+    font-weight: 500;
+}
+
+.decision-card__select-btn:hover {
+    background: rgba(61, 142, 248, 0.25);
+}
+
+/* --- Top K alternatives list --- */
+.top-k-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.top-k-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--bg-glass);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+}
+
+.top-k-item__label {
+    color: var(--text-secondary);
+}
+
+.top-k-item__prob {
+    font-weight: 600;
+    color: var(--color-model);
+    font-size: 12px;
+}
+
+/* Probability bar behind the top-k item */
+.top-k-item {
+    position: relative;
+    overflow: hidden;
+}
+
+.top-k-item__bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(61, 142, 248, 0.08);
+    transition: width var(--transition-slow);
+    z-index: 0;
+}
+
+.top-k-item__label, .top-k-item__prob {
+    position: relative;
+    z-index: 1;
+}
+
+/* --- Divergence Alerts --- */
+.divergence-box {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--color-warning);
+    line-height: 1.5;
+}
+
+.agreement-box {
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--color-healthy);
+}
+
+/* --- Custom Action Input (HITL) --- */
+.custom-action {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 14px;
+}
+
+.custom-action__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.custom-action__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.custom-action__input {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition-fast);
+}
+
+.custom-action__input:focus {
+    border-color: var(--color-model);
+}
+
+.custom-action__input::placeholder {
+    color: var(--text-muted);
+}
+
+/* select dropdown for worker/task */
+.custom-action__select {
+    padding: 8px 12px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 100px;
+}
+
+.custom-action__select:focus {
+    border-color: var(--color-model);
+}
+
+/* --- LLM Explanation Box --- */
+.llm-box {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.06), rgba(61, 142, 248, 0.06));
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-radius: var(--radius-md);
+    padding: 14px;
+}
+
+.llm-box__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #c084fc;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.llm-box__text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.llm-box__loading {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* --- Reward Info (shown after applying an action) --- */
+.reward-info {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.reward-info__label {
+    color: var(--text-muted);
+}
+
+.reward-info__value {
+    font-weight: 600;
+    color: var(--color-healthy);
+}
+
+.reward-info__value--negative {
+    color: var(--color-danger);
+}
+
+/* --- Placeholder state (before first compute) --- */
+.placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    gap: 8px;
+}
+
+.placeholder__icon {
+    font-size: 32px;
+    opacity: 0.5;
+}
+
+.placeholder__text {
+    font-size: 13px;
+    max-width: 260px;
+    line-height: 1.5;
+}
+
+/* --- Animations --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-in {
+    animation: fadeIn 0.3s ease forwards;
+}
+
+.animate-slide {
+    animation: slideIn 0.3s ease forwards;
+}
+
+.loading-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* --- Toast notifications --- */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--text-primary);
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+    transition: opacity 0.3s ease;
+}
+
+.toast--success { border-color: var(--color-healthy); }
+.toast--error { border-color: var(--color-danger); }
+
+/* --- Scrollbar styling --- */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 100px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
