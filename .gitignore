@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# SQLite database
+backend/*.db
+backend/*.db-journal
+backend/*.db-wal
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+
+# OS
+.DS_Store

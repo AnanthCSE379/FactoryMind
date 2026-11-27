@@ -25,7 +25,14 @@ class ModelPolicy():
     def __init__(self):
         self.model_loaded = False
         if os.path.exists(MODEL_PATH + '.zip') or os.path.exists(MODEL_PATH):
-            self.model = MaskablePPO.load(MODEL_PATH)
+            self.model = MaskablePPO.load(
+                MODEL_PATH,
+                custom_objects={
+                    "learning_rate": 0.0,
+                    "lr_schedule": lambda _: 0.0,
+                    "clip_range": lambda _: 0.0,
+                },
+            )
             print("Loaded V2_TRAINED_MODEL for testing.")
             self.model_loaded = True
         else:

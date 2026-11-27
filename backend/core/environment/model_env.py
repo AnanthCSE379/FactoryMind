@@ -70,6 +70,7 @@ class ModelEnv(Env):
             'min_health_this_work_period': self.min_health_this_work_period.copy(),
             'task_switch_penalty_timers':  self.task_switch_penalty_timers.copy(),
             'max_working_capacities':      self.max_working_capacities.copy(),
+            'task_completion_times':       self.task_completion_times.copy(),
             'worker_recovery_timers':      self.worker_recovery_timers.copy(),
             'preference_weights':          self.preference_weights.copy(),
         }
@@ -82,8 +83,42 @@ class ModelEnv(Env):
         self.min_health_this_work_period = snapshot['min_health_this_work_period'].copy()
         self.task_switch_penalty_timers  = snapshot['task_switch_penalty_timers'].copy()
         self.max_working_capacities      = snapshot['max_working_capacities'].copy()
+        if 'task_completion_times' in snapshot:
+            self.task_completion_times   = snapshot['task_completion_times'].copy()
         self.worker_recovery_timers      = snapshot['worker_recovery_timers'].copy()
         self.preference_weights          = snapshot['preference_weights'].copy()
+
+    def serializeSnapshot(self) -> dict:
+        """Convert the current environment snapshot into a JSON-serializable dict."""
+        snap = self.saveSnapshot()
+        return {
+            'state':                       snap['state'].tolist(),
+            'assignments':                 {str(k): int(v) for k, v in snap['assignments'].items()},
+            'task_switch_count':           snap['task_switch_count'].tolist(),
+            'state_duration':              snap['state_duration'].tolist(),
+            'min_health_this_work_period': snap['min_health_this_work_period'].tolist(),
+            'task_switch_penalty_timers':  snap['task_switch_penalty_timers'].tolist(),
+            'max_working_capacities':      snap['max_working_capacities'].tolist(),
+            'task_completion_times':       snap['task_completion_times'].tolist(),
+            'worker_recovery_timers':      snap['worker_recovery_timers'].tolist(),
+            'preference_weights':          snap['preference_weights'].tolist(),
+        }
+
+    def deserializeSnapshot(self, data: dict):
+        """Restore the environment state from a JSON-deserialized snapshot dict."""
+        snapshot = {
+            'state':                       np.array(data['state'], dtype=np.float32),
+            'assignments':                 {int(k): int(v) for k, v in data['assignments'].items()},
+            'task_switch_count':           np.array(data['task_switch_count'], dtype=np.float32),
+            'state_duration':              np.array(data['state_duration'], dtype=np.int32),
+            'min_health_this_work_period': np.array(data['min_health_this_work_period'], dtype=np.float32),
+            'task_switch_penalty_timers':  np.array(data['task_switch_penalty_timers'], dtype=np.int32),
+            'max_working_capacities':      np.array(data['max_working_capacities'], dtype=np.float32),
+            'task_completion_times':       np.array(data['task_completion_times'], dtype=np.int32),
+            'worker_recovery_timers':      np.array(data['worker_recovery_timers'], dtype=np.float32),
+            'preference_weights':          np.array(data['preference_weights'], dtype=np.float64),
+        }
+        self.restoreSnapshot(snapshot)
 
     def _get_obs(self):
         obs = self.state.copy().astype(np.float32)
